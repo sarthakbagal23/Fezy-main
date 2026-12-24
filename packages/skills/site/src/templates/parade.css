@@ -1,0 +1,106 @@
+.parade { background: #000; color: #f4f4f6; font: 500 18px/1.55 "Archivo", system-ui, sans-serif; overflow-x: clip; }
+.parade h1, .parade h2, .parade h3, .parade .bar__name, .parade .sticker b { font-weight: 850; font-stretch: 112%; letter-spacing: -.045em; }
+.parade h2 { font-size: clamp(40px, 6.6vw, 96px); line-height: .94; }
+
+.parade .bar { position: absolute; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 32px; width: min(1240px, 100% - 48px); height: 84px; margin-inline: auto; }
+.parade .bar__name { font-size: 24px; margin-right: auto; }
+.parade .bar__links { display: flex; gap: 30px; color: #a5a5b0; font-size: 16px; }
+.parade .bar__links a:hover { color: #fff; }
+.parade .btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 44px; padding: 0 20px; border-radius: 10px; font-weight: 700; font-size: 16px; transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+.parade .btn:hover { transform: rotate(-2deg) scale(1.04); }
+.parade .btn--white { background: #fff; color: #000; }
+.parade .btn--big { height: 68px; padding: 0 36px; font-size: 21px; border-radius: 16px; background: #000; color: #fff; }
+
+.parade .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; min-height: max(780px, 100dvh); padding: clamp(136px, 17vh, 190px) 24px 0; text-align: center; overflow: hidden; }
+.parade .orb { position: absolute; z-index: -1; top: -330px; left: 50%; width: 900px; height: 760px; margin-left: -450px; border-radius: 50%; background: conic-gradient(var(--accent-2), var(--accent), var(--accent-deep), var(--accent-2)); opacity: .5; filter: blur(130px); animation: parade-spin 26s linear infinite; }
+@keyframes parade-spin { to { rotate: 1turn; } }
+.parade h1 { font-size: clamp(50px, 8.6vw, 124px); line-height: .92; max-width: min(11ch, 100%); overflow-wrap: break-word; animation: parade-rise .8s cubic-bezier(.2,.7,.2,1) backwards; }
+@keyframes parade-rise { from { opacity: 0; transform: translateY(26px); } }
+.parade .underlined { position: relative; display: inline-block; max-width: 100%; }
+.parade .underlined svg { position: absolute; left: -1%; bottom: -.13em; width: 102%; height: .2em; overflow: visible; }
+.parade .underlined path { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; vector-effect: none; animation: parade-draw .9s .5s cubic-bezier(.6,0,.2,1) backwards; }
+@keyframes parade-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.parade .hero__intro { max-width: 54ch; margin-top: 34px; font-size: clamp(18px, 1.6vw, 21px); color: #b3b3bf; animation: parade-rise .8s .12s cubic-bezier(.2,.7,.2,1) backwards; }
+.parade .composer { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(620px, 100%); margin-top: 34px; padding: 11px 11px 11px 22px; border-radius: 18px; background: #131317; box-shadow: 0 0 0 1px #2d2d36, 0 30px 60px -20px #000; text-align: left; color: #8e8e9b; animation: parade-rise .8s .22s cubic-bezier(.2,.7,.2,1) backwards; }
+.parade .composer b { color: #fff; font-weight: 600; }
+.parade .composer i { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.2em; background: var(--accent-2); animation: parade-blink 1s steps(1) infinite; }
+@keyframes parade-blink { 50% { opacity: 0; } }
+.parade .composer__go { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 11px; background: #fff; color: #000; }
+
+.parade .crowd { position: absolute; z-index: 3; inset: auto 0 0; height: 260px; }
+.parade .walker { position: absolute; left: 0; cursor: pointer; animation: parade-walk var(--seconds) var(--delay) linear infinite; }
+@keyframes parade-walk { from { transform: translateX(-180px); } to { transform: translateX(calc(100vw + 40px)); } }
+.parade .walker svg { width: 100%; overflow: visible; }
+.parade .step { animation: parade-bob .46s ease-in-out infinite alternate; }
+@keyframes parade-bob { to { transform: translateY(-3px); } }
+.parade .leg, .parade .arm { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.parade .leg { stroke-width: 9; transform-origin: 40px 88px; animation: parade-stride .92s ease-in-out infinite alternate; }
+.parade .arm { stroke-width: 7; transform-origin: 40px 54px; animation: parade-swing .92s ease-in-out infinite alternate-reverse; }
+.parade .leg--far, .parade .arm--far { animation-direction: alternate-reverse; filter: brightness(.72); }
+.parade .arm--far { animation-direction: alternate; }
+@keyframes parade-stride { from { transform: rotate(-21deg); } to { transform: rotate(21deg); } }
+@keyframes parade-swing { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+.parade .hop-a { animation: parade-hop-a .6s cubic-bezier(.3,0,.4,1); }
+.parade .hop-b { animation: parade-hop-b .6s cubic-bezier(.3,0,.4,1); }
+@keyframes parade-hop-a { 40% { transform: translateY(-70px) rotate(-9deg); } }
+@keyframes parade-hop-b { 40% { transform: translateY(-70px) rotate(9deg); } }
+
+.parade .deck { width: min(1240px, 100% - 48px); margin-inline: auto; padding-block: clamp(90px, 11vw, 170px) 40px; }
+.parade .deck h2 { max-width: 12ch; margin-bottom: clamp(36px, 5vw, 72px); }
+.parade .card { position: sticky; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 48px; align-items: end; min-height: 440px; margin-bottom: 26px; padding: clamp(28px, 4.4vw, 60px); border-radius: 32px; overflow: hidden; isolation: isolate; box-shadow: 0 -18px 40px -18px #000000a6; }
+.parade .card h3 { font-size: clamp(42px, 6.8vw, 100px); line-height: .92; align-self: start; overflow-wrap: anywhere; hyphens: auto; }
+.parade .card p { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.42; }
+.parade .card ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.parade .card li { padding: 7px 14px; border-radius: 99px; border: 2px solid currentColor; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.parade .card__icon { position: absolute; z-index: -1; left: 3%; bottom: -34px; opacity: .15; rotate: -11deg; }
+.parade .card--0 { background: var(--accent); color: var(--on-accent); }
+.parade .card--1 { background: #f6f3ea; color: #111; }
+.parade .card--2 { background: var(--accent-2); color: #111; }
+.parade .card--3 { background: var(--accent-deep); color: #fff; }
+
+.parade .table { padding-block: clamp(70px, 9vw, 130px); text-align: center; overflow: hidden; }
+.parade .table__hint, .parade .foot { font: 700 clamp(28px, 3vw, 40px)/1.1 "Caveat", cursive; color: #a5a5b0; }
+.parade .table__top { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 26px 20px; width: min(1040px, 100% - 40px); margin: 44px auto 0; }
+.parade .sticker { display: grid; gap: 4px; max-width: 100%; padding: 22px 30px; border-radius: 22px; background: #fff; color: #111; border: 6px solid #fff; cursor: grab; touch-action: none; user-select: none; transition: rotate .3s cubic-bezier(.3,1.6,.5,1), scale .3s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 14px 30px -10px #000; }
+.parade .sticker.is-held { cursor: grabbing; scale: 1.08; z-index: 5; }
+.parade .sticker b { font-size: clamp(26px, 3.4vw, 48px); line-height: 1; overflow-wrap: anywhere; }
+.parade .sticker span { font-size: 16px; }
+.parade .sticker--0 { background: var(--accent); color: var(--on-accent); }
+.parade .sticker--2 { background: var(--accent-2); border-radius: 99px; padding-inline: 38px; }
+.parade .sticker--3 { background: #ffd23f; }
+
+.parade .steps, .parade .questions { width: min(1240px, 100% - 48px); margin-inline: auto; padding-block: clamp(50px, 7vw, 100px); }
+.parade .steps ol { margin-top: 48px; }
+.parade .steps li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 48px; align-items: baseline; padding-block: 28px; border-top: 3px solid #26262e; transition: border-color .25s; }
+.parade .steps li:hover { border-color: var(--accent); }
+.parade .steps h3 { font-size: clamp(28px, 3.6vw, 50px); line-height: 1; }
+.parade .steps p { color: #b3b3bf; font-size: 19px; }
+.parade .questions { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px 60px; }
+.parade .faq { margin-bottom: 10px; padding-inline: 26px; border-radius: 20px; background: #15151a; transition: background .25s; }
+.parade .faq.is-open { background: #1f1f27; }
+.parade .faq button { min-height: 72px; padding-block: 18px; font-size: 20px; font-weight: 700; }
+.parade .faq p { padding-bottom: 24px; color: #b9b9c5; }
+
+.parade .closing { display: flex; flex-direction: column; align-items: center; margin-top: 60px; padding: clamp(80px, 11vw, 170px) 24px; background: var(--accent); color: var(--on-accent); text-align: center; }
+.parade .closing h2 { font-size: clamp(48px, 9vw, 138px); max-width: 11ch; }
+.parade .closing p { max-width: 48ch; margin-top: 26px; font-size: 21px; }
+.parade .closing .btn, .parade .closing .signup { margin-top: 38px; }
+.parade .closing .signup input { background: #fff; color: #111; }
+.parade .closing .signup button { background: #000; color: #fff; }
+.parade .foot { padding: 34px 24px 40px; text-align: center; }
+
+@media (max-width: 900px) {
+  .parade .card, .parade .steps li, .parade .questions { grid-template-columns: minmax(0, 1fr); }
+  .parade .card { min-height: 380px; align-items: start; align-content: space-between; }
+}
+@media (max-width: 760px) {
+  .parade .bar { gap: 8px; width: calc(100% - 40px); height: 70px; }
+  .parade .bar__links { display: none; }
+  .parade .bar.is-open .bar__links { display: grid; position: absolute; inset: 68px 0 auto; gap: 0; padding: 12px 20px; border-radius: 18px; background: #17171d; color: #fff; font-size: 21px; box-shadow: 0 30px 60px #000; }
+  .parade .bar.is-open .bar__links a { padding-block: 12px; }
+  .parade .hero { min-height: 100dvh; padding-inline: 20px; padding-bottom: 250px; }
+  .parade .deck, .parade .steps, .parade .questions { width: calc(100% - 32px); }
+  .parade .crowd { height: 210px; }
+  .parade .sticker { padding: 16px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .parade .walker { left: calc(var(--delay) / -1s * 1%); } }

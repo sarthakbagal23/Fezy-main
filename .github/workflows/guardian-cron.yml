@@ -1,0 +1,54 @@
+name: Guardian cron
+
+# MANUAL / BACKUP TRIGGER ONLY.
+#
+# The primary scheduler is Supabase pg_cron — see
+# apps/web/supabase/guardian-cron-setup.sql. GitHub's `schedule` event is
+# best-effort: under load it runs late or is skipped entirely, and `*/5` is the
+# most contended schedule there is. It is also billed per run rounded up to the
+# minute, so on a private repo every-5-minutes costs ~8,640 min/month against a
+# 2,000-minute free quota.
+#
+# The schedule is therefore deliberately disabled here. Use "Run workflow" to
+# trigger a sweep by hand (handy for testing without touching the database).
+# A daily Vercel cron (vercel.json) remains as an independent backstop.
+#
+# Requires the repo secret MUSE_CRON_SECRET, matching CRON_SECRET on Vercel.
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Trigger Guardian sweep
+        env:
+          # Via env (not inline) so the value can't break the command, and
+          # xargs strips any stray whitespace/newline from the stored secret.
+          MUSE_CRON_SECRET: ${{ secrets.MUSE_CRON_SECRET }}
+        run: |
+          token=$(printf '%s' "$MUSE_CRON_SECRET" | tr -d '[:space:]')
+
+          if [ -z "$token" ]; then
+            echo "::error::MUSE_CRON_SECRET is empty or not set on this repository."
+            exit 1
+          fi
+
+          echo "Token length: ${#token} (compare with CRON_SECRET on Vercel)"
+
+          status=$(curl -s -o /tmp/guardian.json -w "%{http_code}" \
+            -H "Authorization: Bearer $token" \
+            "https://usemuse.dev/api/cron/guardian")
+
+          echo "HTTP $status"
+          cat /tmp/guardian.json
+          echo ""
+
+          if [ "$status" = "401" ]; then
+            echo "::error::Unauthorized. Either CRON_SECRET is missing from the live Vercel deployment (env vars need a redeploy to take effect) or the two values differ."
+            exit 1
+          fi
+
+          [ "$status" = "200" ]

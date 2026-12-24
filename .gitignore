@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+out/
+.env
+.env.*
+*.tsbuildinfo
+apps/agent/agent-config.json
+
+# Compiled by packages/skills/scripts/build-sites.mjs
+packages/skills/src/generated/

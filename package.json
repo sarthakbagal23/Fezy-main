@@ -1,0 +1,19 @@
+{
+  "name": "muse",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @muse/shared && npm run build -w @muse/skills && npm run dev:web",
+    "build": "npm run build -w @muse/shared && npm run build -w @muse/skills && npm run build --workspaces --if-present",
+    "typecheck": "npm run build -w @muse/shared && npm run build -w @muse/skills && npm run typecheck --workspaces --if-present",
+    "dev:web": "npm run dev -w @muse/web",
+    "dev:agent": "npm run dev -w @muse/agent"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}

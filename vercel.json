@@ -1,0 +1,12 @@
+{
+  "buildCommand": "npm run build -w @muse/shared && npm run build -w @muse/skills && npm run build -w @muse/web",
+  "installCommand": "npm install",
+  "outputDirectory": "apps/web/.next",
+  "framework": "nextjs",
+  "crons": [
+    {
+      "path": "/api/cron/guardian",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

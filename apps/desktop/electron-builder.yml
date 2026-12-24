@@ -1,0 +1,39 @@
+appId: app.muse.desktop
+productName: Muse
+copyright: Copyright © Muse
+
+directories:
+  output: release
+  buildResources: build
+
+# main.js / preload.js are bundled self-contained by esbuild, so we only ship
+# the built output + static assets (no node_modules to package).
+files:
+  - dist/**
+  - renderer/**
+  - assets/**
+
+# Registers the muse:// deep link used for pairing.
+protocols:
+  - name: Muse
+    schemes:
+      - muse
+
+win:
+  target: nsis
+  # icon: build/icon.ico
+
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  # icon: build/icon.icns
+  # Deep-link registration on macOS:
+  extendInfo:
+    CFBundleURLTypes:
+      - CFBundleURLName: Muse
+        CFBundleURLSchemes:
+          - muse
+
+linux:
+  target: AppImage
+  category: Utility

@@ -1,0 +1,41 @@
+{
+  "name": "@muse/skills",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "source": "src/index.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-sites.mjs && tsc -p tsconfig.json",
+    "typecheck": "node scripts/build-sites.mjs && tsc --noEmit && tsc -p site",
+    "pretest": "node scripts/build-sites.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@muse/shared": "0.1.0",
+    "@octokit/rest": "^21.0.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.5.12",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.0"
+  }
+}

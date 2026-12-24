@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muse</title>
+    <style>
+      :root {
+        --bg: #0e0e12;
+        --card: #17171d;
+        --text: #f4f4f6;
+        --muted: #9a9aa6;
+        --accent: #7c5cff;
+        --green: #3ecf8e;
+        --amber: #f5b545;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        width: 100%;
+        max-width: 340px;
+        padding: 28px 24px;
+        text-align: center;
+      }
+      .logo {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 18px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), #b18bff);
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 6px;
+      }
+      p {
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.55;
+        margin: 0 0 22px;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: var(--card);
+        margin-bottom: 22px;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .dot.connected {
+        background: var(--green);
+        box-shadow: 0 0 0 4px rgba(62, 207, 142, 0.15);
+      }
+      .dot.connecting {
+        background: var(--amber);
+      }
+      button {
+        width: 100%;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.08);
+      }
+      .hint {
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo"></div>
+      <h1>Muse</h1>
+      <p id="subtitle">Connect this computer so you can run skills from your phone.</p>
+      <div class="status"><span class="dot" id="dot"></span><span id="statusText">Loading…</span></div>
+      <button id="connectBtn">Connect this computer</button>
+      <div class="hint" id="hint">Opens your browser to sign in — you only do this once.</div>
+    </div>
+
+    <script>
+      const dot = document.getElementById("dot");
+      const statusText = document.getElementById("statusText");
+      const subtitle = document.getElementById("subtitle");
+      const connectBtn = document.getElementById("connectBtn");
+      const hint = document.getElementById("hint");
+
+      function render(state) {
+        const s = state.status;
+        dot.className = "dot" + (s === "connected" ? " connected" : s === "connecting" ? " connecting" : "");
+        statusText.textContent =
+          s === "connected" ? "Connected" : s === "connecting" ? "Connecting…" : state.paired ? "Offline" : "Not connected";
+
+        if (s === "connected") {
+          subtitle.textContent = "You're all set. Open Muse on your phone to run skills — you can close this window.";
+          connectBtn.textContent = "Reconnect";
+          hint.textContent = "Muse keeps running in the background (menu bar / system tray).";
+        } else if (state.paired) {
+          subtitle.textContent = "This computer is paired. Reconnecting…";
+          connectBtn.textContent = "Reconnect";
+        } else {
+          subtitle.textContent = "Connect this computer so you can run skills from your phone.";
+          connectBtn.textContent = "Connect this computer";
+          hint.textContent = "Opens your browser to sign in — you only do this once.";
+        }
+      }
+
+      connectBtn.addEventListener("click", () => window.muse.connect());
+      window.muse.onStatus(render);
+      window.muse.getStatus().then(render);
+    </script>
+  </body>
+</html>

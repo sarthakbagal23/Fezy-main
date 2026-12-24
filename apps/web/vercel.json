@@ -1,0 +1,6 @@
+{
+  "installCommand": "cd ../.. && npm install",
+  "buildCommand": "npm run build -w @muse/shared --prefix ../.. && npm run build -w @muse/skills --prefix ../.. && next build",
+  "outputDirectory": ".next",
+  "framework": "nextjs"
+}
