@@ -7,6 +7,7 @@ import {
   type SiteDraft,
   type TaskResult
 } from "@muse/shared";
+import type { WorkspaceStats } from "./site-stats";
 
 /** "approved" is a question the user said yes to. The work itself is its own message. */
 export type IntentStatus = "pending" | "approved" | "running" | "done" | "failed" | "cancelled";
@@ -32,6 +33,8 @@ export type ChatMessage =
   | { id: string; role: "assistant"; kind: "text"; text: string }
   | { id: string; role: "assistant"; kind: "acknowledgement"; text: string }
   | { id: string; role: "assistant"; kind: "thinking" }
+  /** An answer to "how many signups?", as counted at the time. `text` says it in words. */
+  | { id: string; role: "assistant"; kind: "stats"; text: string; stats: WorkspaceStats }
   | IntentMessage;
 
 export type VideoSkill = "launch-video" | "viral-reel";

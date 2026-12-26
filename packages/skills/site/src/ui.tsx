@@ -271,6 +271,8 @@ export function SignupForm({ waitlist }: { waitlist: WaitlistConfig }) {
         },
         body: JSON.stringify({ email })
       });
+      // Lets the page's visit counter note that someone joined (never who).
+      if (response.ok) window.dispatchEvent(new Event("fezy:signup"));
       setState(response.ok ? "done" : "failed");
     } catch {
       setState("failed");

@@ -6,14 +6,16 @@ import { PressedFooter } from "./components/PressedFooter";
 import { TextingScene } from "./components/TextingScene";
 import { FeatureTabs } from "./components/FeatureTabs";
 import { HeroAnimated } from "./components/HeroAnimated";
+import { CheckinScene, LoopStrip, NumbersScene } from "./components/GrowthScenes";
 import "../../app/globals.css";
 import "./landing.css";
 import "./feature-art.css";
+import "./growth.css";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://usemuse.dev").replace(/\/+$/, "");
 
 const DESCRIPTION =
-  "Fezy is the AI marketing buddy you text. It builds your page, designs carousels, cuts reels and makes viral story reels — then edits anything you text back.";
+  "Fezy is the AI marketing buddy you text. Build a page, carousels and reels, launch your site, then text \"how many signups?\" and get your number. A weekly check-in tells you what to try next.";
 
 export const metadata: Metadata = {
   title: "Fezy — Your AI marketing buddy. Just text it.",
@@ -36,6 +38,9 @@ const JSON_LD = {
     "Short-form reel and motion video generation",
     "Viral AI Animated Reel: 9:16 animated story reels in a lit 3D blocky town look, with five alternate looks on request",
     "Edit anything by texting back",
+    "Text for your numbers: signups, page views and link clicks",
+    "Opt-in weekly check-in by email or browser notification",
+    "Remembers your product and brand",
   ],
 };
 
@@ -67,6 +72,15 @@ export default function LandingPage(): JSX.Element {
           <HeroAnimated />
         </section>
 
+        {/* ── The loop ── */}
+        <section className="fz-loop" aria-labelledby="loop-title">
+          <header className="fz-section-head">
+            <h2 id="loop-title">Build it. Launch it. See what happens.</h2>
+            <p>Fezy doesn&rsquo;t stop at the first draft.</p>
+          </header>
+          <LoopStrip />
+        </section>
+
         {/* ── What it makes ── */}
         <section className="fz-makes">
           <header className="fz-section-head">
@@ -83,6 +97,24 @@ export default function LandingPage(): JSX.Element {
             <p>No prompts to engineer. Say it however you&rsquo;d say it.</p>
           </header>
           <TextingScene />
+        </section>
+
+        {/* ── Numbers ── */}
+        <section className="fz-numbers" aria-labelledby="numbers-title">
+          <header className="fz-section-head">
+            <h2 id="numbers-title">Ask for your numbers.</h2>
+            <p>Text &ldquo;how many signups?&rdquo; and get your number. Free.</p>
+          </header>
+          <NumbersScene />
+        </section>
+
+        {/* ── Check-ins and memory ── */}
+        <section className="fz-checkin" aria-labelledby="checkin-title">
+          <header className="fz-section-head">
+            <h2 id="checkin-title">Like a freelancer who checks in.</h2>
+            <p>It remembers your product, and tells you what moved.</p>
+          </header>
+          <CheckinScene />
         </section>
 
         {/* ── CTA ── */}

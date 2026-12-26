@@ -9,6 +9,8 @@ import { useToast } from "../ui/Toast";
 import { useWorkspace } from "../workspace/WorkspaceProvider";
 import { DangerZone } from "./DangerZone";
 import { AgentKeyPanel } from "./AgentKeyPanel";
+import { BrandPanel } from "./BrandPanel";
+import { CheckinSettings } from "./CheckinSettings";
 import { AppearancePanel } from "./AppearancePanel";
 import { ReplayIntro } from "./ReplayIntro";
 
@@ -118,6 +120,10 @@ export function SettingsPanel(): JSX.Element {
               here when it comes back. */}
         </div>
       </section>
+
+      <BrandPanel />
+
+      <CheckinSettings />
 
       <section className="settings-group" aria-labelledby="ai-provider-title">
         <div className="settings-group__head">

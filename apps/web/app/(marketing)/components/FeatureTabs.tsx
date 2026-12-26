@@ -52,7 +52,7 @@ const FEATURES: Feature[] = [
     id: "clipping",
     title: "Clipping",
     description:
-      "Drop a link to your livestream. Fezy watches along and clips the best moments as they happen.",
+      "Upload a stream recording or long video. Fezy finds the best moments and cuts them into short clips.",
     art: <ClipArt />,
   },
 ];

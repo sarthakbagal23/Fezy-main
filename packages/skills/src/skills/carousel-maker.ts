@@ -24,7 +24,7 @@ import type { Skill } from "./types.js";
  *   edit_carousel    carousel + change → carousel (untouched slides verbatim)
  */
 
-type CarouselCredentials = { groqApiKey?: string };
+type CarouselCredentials = { groqApiKey?: string; brandNotes?: string };
 
 function fail(error: string): TaskResult {
   return { success: false, error };
@@ -86,14 +86,14 @@ function toResult(outcome: CarouselOutcome): TaskResult {
   };
 }
 
-async function draftBrief(params: Record<string, unknown>, groqApiKey: string): Promise<TaskResult> {
+async function draftBrief(params: Record<string, unknown>, groqApiKey: string, brandNotes?: string): Promise<TaskResult> {
   const instructions = typeof params.instructions === "string" ? params.instructions.trim() : "";
   const url = pageUrl(params, instructions);
-  if (!url) return createCarousel({ ...params, request: instructions }, groqApiKey);
+  if (!url) return createCarousel({ ...params, request: instructions }, groqApiKey, brandNotes);
 
   const read = await readPageOrGuess(url);
   const { page } = read;
-  const { brief, note: briefNote } = await generateBrief(page, instructions, groqApiKey);
+  const { brief, note: briefNote } = await generateBrief(page, instructions, groqApiKey, brandNotes);
   const note = read.note ?? briefNote;
 
   return {
@@ -109,7 +109,7 @@ async function draftBrief(params: Record<string, unknown>, groqApiKey: string): 
   };
 }
 
-async function createCarousel(params: Record<string, unknown>, groqApiKey: string): Promise<TaskResult> {
+async function createCarousel(params: Record<string, unknown>, groqApiKey: string, brandNotes?: string): Promise<TaskResult> {
   const request = [params.request, params.idea, params.topic, params.instructions]
     .find((v) => typeof v === "string" && v.trim())
     ?.toString()
@@ -125,6 +125,7 @@ async function createCarousel(params: Record<string, unknown>, groqApiKey: strin
       {
         // Nothing at all to go on still gets a carousel, with an idea picked for them.
         request: request || (url ? "" : "Make a carousel with a genuinely useful idea."),
+        brandNotes,
         page,
         images,
         brief,
@@ -166,11 +167,11 @@ export const carouselMaker: Skill = {
 
   async execute(action, params, credentials): Promise<TaskResult> {
     try {
-      const { groqApiKey } = (credentials ?? {}) as CarouselCredentials;
+      const { groqApiKey, brandNotes } = (credentials ?? {}) as CarouselCredentials;
       if (!groqApiKey) return fail("Content generation is not configured on the server.");
 
-      if (action === "draft_brief") return await draftBrief(params, groqApiKey);
-      if (action === "create_carousel") return await createCarousel(params, groqApiKey);
+      if (action === "draft_brief") return await draftBrief(params, groqApiKey, brandNotes);
+      if (action === "create_carousel") return await createCarousel(params, groqApiKey, brandNotes);
       if (action === "edit_carousel") return await editExisting(params, groqApiKey);
 
       return fail(`Unknown action "${action}" for carousel-maker.`);

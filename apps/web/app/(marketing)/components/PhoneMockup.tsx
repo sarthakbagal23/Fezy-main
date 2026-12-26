@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ShimmerText } from "../../../components/ui/ShimmerText";
 
-export type PhoneSnapshot = "hero" | "build" | "watch" | "alert" | "fix" | "carousel" | "ready";
+export type PhoneSnapshot = "hero" | "build" | "watch" | "alert" | "fix" | "carousel" | "ready" | "stats";
 
 type MessageLine =
   | { kind: "warn"; text: string }
@@ -14,6 +14,7 @@ type MessageLine =
   | { kind: "agent"; text: string }
   | { kind: "step"; text: string; done?: boolean }
   | { kind: "preview" }
+  | { kind: "stats" }
   | { kind: "divider" };
 
 const SCRIPT: MessageLine[] = [
@@ -59,6 +60,11 @@ const SNAPSHOTS: Record<Exclude<PhoneSnapshot, "hero">, MessageLine[]> = {
     { kind: "user",  text: "Fix it" },
     { kind: "agent", text: "Bet, on it 🫡" },
     { kind: "step",  text: "Enabling RLS…" },
+  ],
+  stats: [
+    { kind: "user",  text: "how many signups?" },
+    { kind: "agent", text: "Here you go 📈" },
+    { kind: "stats" },
   ],
   carousel: [
     { kind: "user",  text: "Make me a carousel from fezy.com" },
@@ -186,6 +192,16 @@ export function PhoneMockup({ snapshot = "hero" }: { snapshot?: PhoneSnapshot })
             return (
               <motion.div layout="position" className="phone-msg phone-msg--agent" key={i}>
                 {line.text}
+              </motion.div>
+            );
+          }
+          if (line.kind === "stats") {
+            return (
+              <motion.div layout="position" className="phone-stats" key={i}>
+                <div className="phone-stats__row">Signups<span><b>128</b><em>+23 this week</em></span></div>
+                <div className="phone-stats__row">Page views<span><b>640</b><em>+56%</em></span></div>
+                <div className="phone-stats__row">Link clicks<span><b>57</b><em>+84%</em></span></div>
+                <div className="phone-stats__src">Top source: reel · 210 views</div>
               </motion.div>
             );
           }

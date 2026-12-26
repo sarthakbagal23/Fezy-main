@@ -9,6 +9,7 @@ import { Doodle } from "../ui/Doodle";
 import { Skeleton } from "../ui/Skeleton";
 import { useWorkspace } from "../workspace/WorkspaceProvider";
 import { AnalyticsPanel } from "./AnalyticsPanel";
+import { StatsPanel } from "./StatsCard";
 import { ProductExplainer } from "./ProductExplainer";
 import { hasNothingToWatch, useWatching } from "./WatchSummary";
 
@@ -216,6 +217,8 @@ export function DashboardHome(): JSX.Element {
       </div>
 
       {/* ── Traffic, when Vercel is connected ── */}
+      <StatsPanel />
+
       <AnalyticsPanel />
 
       <div className="home-columns">

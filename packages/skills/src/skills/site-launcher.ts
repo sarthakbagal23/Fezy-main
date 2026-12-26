@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { Octokit } from "@octokit/rest";
 import type { SiteDraft, SiteTemplateId, TaskResult } from "@muse/shared";
 import {
@@ -8,7 +9,16 @@ import {
   type SupabaseCredentials
 } from "./database-guardian.js";
 import { editSite, generateSite, parseContent, resolveTemplate, type SiteContent, type SiteOutcome, type WaitlistConfig } from "./site-content.js";
-import { assertAnonKey, deployFiles, OLD_SITE_FILE, projectFiles, SITE_FILE, type ProjectFile } from "./site-project.js";
+import {
+  assertAnonKey,
+  deployFiles,
+  OLD_SITE_FILE,
+  projectFiles,
+  SITE_FILE,
+  TRACKING_KEY_PATTERN,
+  type ProjectFile,
+  type TrackingConfig
+} from "./site-project.js";
 import type { Skill } from "./types.js";
 
 type LauncherCredentials = {
@@ -17,6 +27,8 @@ type LauncherCredentials = {
   vercelToken?: string;
   vercelTeamId?: string;
   groqApiKey?: string;
+  brandNotes?: string;
+  trackingEndpoint?: string;
   // Supabase — only needed for the waitlist actions.
   url?: string;
   serviceRoleKey?: string;
@@ -78,7 +90,24 @@ async function commitFiles(
   }
 }
 
-type SavedSite = SiteDraft & { path: string };
+type TrackedSite = SiteDraft & { tracking?: TrackingConfig };
+type SavedSite = TrackedSite & { path: string };
+
+/** The tracking block of a saved site.json, if it's one Fezy could have written. */
+function savedTracking(value: unknown): TrackingConfig | undefined {
+  const raw = (value ?? {}) as Record<string, unknown>;
+  const { endpoint, key } = raw;
+  if (typeof endpoint !== "string" || !endpoint.startsWith("https://")) return undefined;
+  if (typeof key !== "string" || !TRACKING_KEY_PATTERN.test(key)) return undefined;
+  return { endpoint, key };
+}
+
+/** A site keeps its key for life, so its history stays with it. New sites get one if there's somewhere to report to. */
+function trackingFor(credentials: LauncherCredentials, previous?: TrackingConfig): TrackingConfig | undefined {
+  const endpoint = credentials.trackingEndpoint ?? previous?.endpoint;
+  if (!endpoint) return undefined;
+  return { endpoint, key: previous?.key ?? randomBytes(12).toString("hex") };
+}
 
 async function readSite(octokit: Octokit, owner: string, repo: string): Promise<SavedSite | null> {
   for (const path of [SITE_FILE, OLD_SITE_FILE]) {
@@ -93,7 +122,8 @@ async function readSite(octokit: Octokit, owner: string, repo: string): Promise<
         content,
         templateId: resolveTemplate(content, saved.templateId),
         repo: `${owner}/${repo}`,
-        path
+        path,
+        ...(savedTracking(saved.tracking) ? { tracking: savedTracking(saved.tracking) } : {})
       };
     } catch {
       // Not there, or not readable as a site: try the older place.
@@ -310,14 +340,14 @@ async function previewEdit(credentials: LauncherCredentials, params: Record<stri
     if (!site) return fail(`I couldn't find a site I made in ${target.owner}/${target.repo}.`);
   }
   // Nothing to change yet, so the change is the brief for a new one.
-  if (!site) return previewResult(await generateSite(instruction, groqApiKey), instruction);
+  if (!site) return previewResult(await generateSite(instruction, groqApiKey, undefined, credentials.brandNotes), instruction);
 
   return previewResult(await editSite(site.content, site.templateId, instruction, groqApiKey), site.idea, site.repo);
 }
 
 /** The result of putting a site online, or of getting as far as the repository. */
 function publishedResult(
-  site: SiteDraft & { repo: string },
+  { tracking, ...site }: TrackedSite & { repo: string },
   message: string,
   deployment?: { url: string; deploymentId: string; projectId: string }
 ): TaskResult {
@@ -333,19 +363,25 @@ function publishedResult(
       templateId: site.templateId,
       deployed: Boolean(deployment),
       ...(deployment
-        ? { siteUrl: deployment.url, deploymentId: deployment.deploymentId, vercelProjectId: deployment.projectId }
+        ? {
+            siteUrl: deployment.url,
+            deploymentId: deployment.deploymentId,
+            vercelProjectId: deployment.projectId,
+            // Only once it's online: a key that isn't on the live page would read as "no visitors".
+            ...(tracking ? { trackingKey: tracking.key } : {})
+          }
         : { note: message })
     }
   };
 }
 
-async function publish(credentials: LauncherCredentials, site: SiteDraft & { repo: string }, updated: boolean): Promise<TaskResult> {
+async function publish(credentials: LauncherCredentials, site: TrackedSite & { repo: string }, updated: boolean): Promise<TaskResult> {
   const { title } = site.content;
   if (!credentials.vercelToken) {
     return publishedResult(site, `The code for ${title} is in ${site.repo}. Connect Vercel in Settings to put it online.`);
   }
   try {
-    const deployment = await deployToVercel(credentials, site.repo.split("/")[1], deployFiles(site.content, site.templateId));
+    const deployment = await deployToVercel(credentials, site.repo.split("/")[1], deployFiles(site.content, site.templateId, site.tracking));
     return publishedResult(site, updated ? `${title} is updated.` : `${title} is live.`, deployment);
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Vercel didn't say why";
@@ -380,15 +416,16 @@ async function createSite(credentials: LauncherCredentials, idea: string, params
   let site = draftFrom(params);
   if (!site) {
     if (!idea) return fail('Describe the site, like "a website for my bakery".');
-    const made = await generateSite(idea, credentials.groqApiKey as string, params.templateId);
+    const made = await generateSite(idea, credentials.groqApiKey as string, params.templateId, credentials.brandNotes);
     site = { idea, content: made.content, templateId: made.templateId };
   }
 
   const name = slugify(typeof params.repoName === "string" && params.repoName.trim() ? params.repoName : site.content.title);
   const octokit = new Octokit({ auth: credentials.accessToken });
   const { owner, repo } = await createRepository(octokit, name, site.content.tagline, params.private === true || params.private === "true");
-  await commitFiles(octokit, owner, repo, projectFiles(site), `Launch ${site.content.title}`);
-  return publish(credentials, { ...site, repo: `${owner}/${repo}` }, false);
+  const tracked = { ...site, tracking: trackingFor(credentials) };
+  await commitFiles(octokit, owner, repo, projectFiles(tracked), `Launch ${site.content.title}`);
+  return publish(credentials, { ...tracked, repo: `${owner}/${repo}` }, false);
 }
 
 /** Saves a site over the one in its repository and puts it online. */
@@ -400,7 +437,12 @@ async function replaceSite(
   next: { content: SiteContent; templateId: SiteTemplateId },
   message: string
 ): Promise<TaskResult> {
-  const site = { idea: saved.idea, ...next, repo: `${target.owner}/${target.repo}` };
+  const site = {
+    idea: saved.idea,
+    ...next,
+    repo: `${target.owner}/${target.repo}`,
+    tracking: trackingFor(credentials, saved.tracking)
+  };
   const files = projectFiles(site);
   if (credentials.serviceRoleKey && files.some((file) => file.content.includes(credentials.serviceRoleKey as string))) {
     return fail("Stopped: the page would have contained a private key.");
@@ -604,7 +646,7 @@ export const siteLauncher: Skill = {
       if (action === "create_site") return await createSite(creds, idea, params);
       if (action === "preview_site") {
         const brief = idea || "A landing page for an idea of your choice";
-        return previewResult(await generateSite(brief, creds.groqApiKey, params.templateId), brief);
+        return previewResult(await generateSite(brief, creds.groqApiKey, params.templateId, creds.brandNotes), brief);
       }
 
       return fail(`Unknown action: ${action}`);
