@@ -1,0 +1,36 @@
+.checkin-card {
+  display: grid;
+  gap: 14px;
+}
+
+.checkin-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.checkin-card h3 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+
+.checkin-card p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.checkin-preview {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.checkin-preview ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}

@@ -26,6 +26,7 @@ import type { ChatBackground } from "./chatBackgrounds";
 import { SnowField } from "./SnowField";
 import { ShellBackgroundContext } from "./ShellBackground";
 import { DashboardThemeProvider, useDashboardTheme } from "./DashboardThemeProvider";
+import { Tutorial } from "./Tutorial";
 
 type DashboardShellProps = {
   children: ReactNode;
@@ -51,6 +52,7 @@ function Icon({ d }: { d: string }): JSX.Element {
 }
 
 const ICONS = {
+  drafts: "M4.5 2.5h6l3 3v10h-9zM10.5 2.5v3h3M6.5 9h5M6.5 12h5",
   agent:
     "M3 4.5A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5v6.5a1.5 1.5 0 0 1-1.5 1.5H8.2L5 15v-2.5h-.5A1.5 1.5 0 0 1 3 11z",
   updates: "M2.5 10.5h3.6l1.1 2h3.6l1.1-2h3.6M4.4 3.5h9.2l1.9 7v4h-13v-4z",
@@ -63,6 +65,7 @@ const ICONS = {
 
 const NAV = [
   { href: "/dashboard/agent", label: "Agent", icon: ICONS.agent },
+  { href: "/dashboard/drafts", label: "Drafts", icon: ICONS.drafts },
   { href: "/dashboard/updates", label: "Updates", icon: ICONS.updates },
   { href: "/dashboard/sites", label: "Sites", icon: ICONS.sites },
   { href: "/dashboard/skills", label: "Skills", icon: ICONS.skills, prefix: true },
@@ -174,6 +177,8 @@ function DashboardShellInner({ children, userEmail }: DashboardShellProps): JSX.
 
       <SidebarInset style={{ "--shell-offset": offset } as CSSProperties}>
         <main className="main-panel">{children}</main>
+
+        <Tutorial userKey={userEmail} />
 
         {/* Phones: an iOS 26-style glass tab bar, floating above the content. */}
         <nav aria-label="Sections" className="mobile-tabbar">

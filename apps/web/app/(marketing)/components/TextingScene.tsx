@@ -18,7 +18,7 @@ const EXCHANGES = [
   { ask: "make something people would watch for my bakery", reply: "on it. going with the town look 🔥" },
   { ask: "black friday carousel pls", reply: "ooh yes. big numbers, bold colors 🛍️" },
   { ask: "add a waitlist to the page", reply: "done, it's live on the page" },
-  { ask: "how many signups so far?", reply: "128! up 23 since yesterday 📈" },
+  { ask: "how many signups so far?", reply: "128 total, 23 this week, up from 9 📈" },
 ];
 
 /** ask → typing → reply → hold, in ms */

@@ -79,6 +79,22 @@ export default function PrivacyPage(): JSX.Element {
               credentials for that connection.
             </p>
 
+            <h3>Visits to sites you publish</h3>
+            <p>
+              Sites published with Fezy report page views, link clicks and waitlist signups so
+              you can see your numbers. The counter sets no cookies and Fezy does not store
+              visitors&rsquo; IP addresses or email addresses with these events. It records the
+              type of event, the time, the source (from a ?ref= or utm tag, or the referring
+              site&rsquo;s name) and, for clicks, the destination without its query string.
+              You can turn it off by removing the tracking script from your site&rsquo;s code.
+            </p>
+            <h3>Brand details and check-ins</h3>
+            <p>
+              If you save a product name, description, audience or tone, Fezy stores it and
+              includes it in requests to AI providers when making content for you. The weekly
+              check-in is off unless you turn it on, and you can turn it off in Settings.
+            </p>
+
             <h2>How Fezy uses information</h2>
             <ul>
               <li>To create and secure your account and workspace;</li>

@@ -4,7 +4,7 @@
  */
 export type RouterMessage = {
   role: "user" | "assistant";
-  kind: "text" | "acknowledgement" | "thinking" | "intent";
+  kind: "text" | "acknowledgement" | "thinking" | "intent" | "stats";
   text?: string;
   intent?: { skill: string; action: string; parameters: Record<string, unknown> };
   status?: "pending" | "approved" | "running" | "done" | "failed" | "cancelled";
@@ -31,7 +31,7 @@ function routedParameters(parameters: Record<string, unknown>): string {
 function describe(message: RouterMessage): string | null {
   if (message.kind === "acknowledgement" || message.kind === "thinking") return null;
   if (message.role === "user") return `User: ${message.text || "(sent a video)"}`;
-  if (message.kind === "text") return message.text ? `Fez: ${message.text}` : null;
+  if (message.kind === "text" || message.kind === "stats") return message.text ? `Fez: ${message.text}` : null;
   // An approved question is followed by the work itself, which says more.
   if (!message.intent || message.status === "approved") return null;
 

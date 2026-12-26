@@ -32,6 +32,9 @@ import {
   UNSUPPORTED_REQUEST_COPY
 } from "../../lib/agent-chat-copy";
 import { isDestructive, requiresApproval } from "../../lib/agent-action-policy";
+import type { WorkspaceStats } from "../../lib/site-stats";
+import { isStatsQuestion, summarizeStats } from "../../lib/stats-question";
+import { StatsCard } from "./StatsCard";
 import { runTask, TaskRateLimitError } from "../../lib/tasks";
 import {
   isVideoSkill,
@@ -266,6 +269,15 @@ export function AgentChatPage(): JSX.Element {
     hydrated.current = true;
   }, []);
 
+  // The tutorial's "Try it" fills in the message; sending it stays the user's move.
+  const suggested = searchParams.get("ask");
+  useEffect(() => {
+    if (!suggested) return;
+    setInput(suggested.slice(0, 200));
+    inputRef.current?.focus();
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [suggested]);
+
   useEffect(() => {
     setWelcome(pickWelcomeMessage());
   }, []);
@@ -341,7 +353,7 @@ export function AgentChatPage(): JSX.Element {
 
     if (watching?.connected.supabase) {
       prompts.push("Check my database security");
-      prompts.push("How many waitlists do I have?");
+      prompts.push("How many signups do I have?");
     }
 
     if (watching?.connected.github) {
@@ -696,6 +708,31 @@ export function AgentChatPage(): JSX.Element {
       if (!text) return;
 
       const reply = resolveLocally(text);
+
+      // Numbers come straight from the database: no model, no daily allowance.
+      if (!reply && isStatsQuestion(text)) {
+        setInput("");
+        setSending(true);
+        const statsId = newId();
+        setMessages((current) => [
+          ...current,
+          { id: newId(), role: "user", kind: "text", text },
+          { id: statsId, role: "assistant", kind: "thinking" }
+        ]);
+        try {
+          const res = await fetch("/api/stats", { cache: "no-store", headers: workspaceHeaders() });
+          if (!res.ok) throw new Error("I couldn't read your numbers. Try again in a moment.");
+          const stats = (await res.json()) as WorkspaceStats;
+          if (!isMounted.current) return;
+          update(statsId, { kind: "stats", text: summarizeStats(stats), stats } as Partial<ChatMessage>);
+        } catch (e) {
+          update(statsId, { kind: "text", text: getErrorMessage(e, "Failed to reach the server.") } as Partial<ChatMessage>);
+        } finally {
+          setSending(false);
+        }
+        return;
+      }
+
       if (reply) {
         setInput("");
         setSending(true);
@@ -945,6 +982,17 @@ export function AgentChatPage(): JSX.Element {
             return (
               <div key={message.id} className="imessage-row imessage-row--assistant">
                 <TypingIndicator />
+              </div>
+            );
+          }
+
+          if (message.kind === "stats") {
+            return (
+              <div key={message.id} className="imessage-row imessage-row--assistant">
+                <div className="imessage-bubble imessage-bubble--assistant imessage-bubble--result">
+                  <p>{message.text}</p>
+                  <StatsCard stats={message.stats} />
+                </div>
               </div>
             );
           }

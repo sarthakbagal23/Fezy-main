@@ -13,7 +13,9 @@ import {
   type SupabaseConnectionConfig
 } from "../../../lib/supabase-connection";
 import { withoutResultAudio } from "../../../lib/motion-voice";
+import { getBrandNotes } from "../../../lib/brand";
 import { recordSite } from "../../../lib/sites";
+import { saveTrackingKey, trackingEndpoint } from "../../../lib/site-stats";
 import { enforceTaskExecutionRateLimit } from "../../../lib/rate-limit";
 import { mapTaskRow, type TaskRow } from "../../../lib/tasks";
 import { listConnectionsForWorkspace, mapConnectionsForAgent, requireWorkspaceForUser } from "../../../lib/workspaces";
@@ -153,6 +155,14 @@ export async function POST(request: Request): Promise<NextResponse> {
       const personalGroqApiKey = await getUserGroqApiKey(supabase, user.id);
       const groqApiKey = personalGroqApiKey ?? process.env.GROQ_API_KEY;
       if (groqApiKey) credentials.groqApiKey = groqApiKey;
+      const brandNotes = await getBrandNotes(supabase, workspace.id);
+      if (brandNotes) credentials.brandNotes = brandNotes;
+    }
+
+    // Sites Fezy publishes report their visits back here.
+    if (body.skill === "site-launcher") {
+      const endpoint = trackingEndpoint(process.env.NEXT_PUBLIC_APP_URL);
+      if (endpoint) credentials.trackingEndpoint = endpoint;
     }
 
     // Reel voiceovers use a personal Fish Audio key when one is configured,
@@ -207,6 +217,15 @@ export async function POST(request: Request): Promise<NextResponse> {
           vercelProjectId:
             typeof data.vercelProjectId === "string" ? data.vercelProjectId : null
         });
+      }
+    }
+
+    // After recording, so a new site has its row. Any publish can carry the
+    // key, including "add a waitlist" on a site made before tracking existed.
+    if (body.skill === "site-launcher" && result.success) {
+      const data = (result.data ?? {}) as Record<string, unknown>;
+      if (typeof data.repo === "string" && typeof data.trackingKey === "string") {
+        await saveTrackingKey(supabase, workspace.id, data.repo, data.trackingKey);
       }
     }
 

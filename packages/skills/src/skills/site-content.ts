@@ -24,6 +24,7 @@ import {
   type SiteTemplateId,
   type WaitlistConfig
 } from "@muse/shared";
+import { brandBlock, brandWords } from "./brand-note.js";
 import { madeUpNote } from "./made-up.js";
 import { completeJson, type ChatMessage, type JsonSchema } from "./groq.js";
 
@@ -440,17 +441,26 @@ function outcome(raw: Record<string, unknown>, content: SiteContent, templateId:
   return { content, templateId, intro: reply && !reply.endsWith("?") ? reply : fallback, notes };
 }
 
-export async function generateSite(idea: string, groqApiKey: string, wantedTemplate?: unknown): Promise<SiteOutcome> {
+export async function generateSite(
+  idea: string,
+  groqApiKey: string,
+  wantedTemplate?: unknown,
+  brandNotes?: string
+): Promise<SiteOutcome> {
+  // A link in the brief may be to something else, so only the tone carries over.
+  const toneOnly = /https?:\/\//i.test(idea);
+  const brand = brandBlock(brandNotes, toneOnly);
   const { raw, content } = await write(
     [
       { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: idea }
+      { role: "user", content: brand ? `${idea}\n\n${brand}` : idea }
     ],
     groqApiKey,
     idea,
     idea
   );
-  return outcome(raw, content, resolveTemplate(content, wantedTemplate || raw.template), `Here's your site for ${content.title}.`, idea);
+  const said = brand ? `${idea}\n${brandWords(brandNotes, toneOnly)}` : idea;
+  return outcome(raw, content, resolveTemplate(content, wantedTemplate || raw.template), `Here's your site for ${content.title}.`, said);
 }
 
 export async function editSite(

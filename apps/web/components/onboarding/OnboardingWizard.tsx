@@ -88,7 +88,7 @@ export function OnboardingWizard(): JSX.Element {
           </ol>
         ) : null}
 
-        {step === "intro" ? <IntroStep onContinue={() => goto("connect")} onSkip={() => void skip(step)} /> : null}
+        {step === "intro" ? <IntroStep onContinue={() => void leave()} onSkip={() => void skip(step)} /> : null}
         {step === "connect" ? (
           <ConnectStep
             workspaceId={activeWorkspaceId}

@@ -13,6 +13,7 @@ import type { Skill } from "./types.js";
 
 type MotionCredentials = {
   groqApiKey?: string;
+  brandNotes?: string;
   fishApiKey?: string;
   fishVoiceId?: string;
   fishModel?: string;
@@ -108,7 +109,8 @@ async function draftBrief(
     instructions,
     credentials.groqApiKey ?? "",
     forceTemplate,
-    chooseFormat(params, instructions)
+    chooseFormat(params, instructions),
+    credentials.brandNotes
   );
   return {
     success: true,
@@ -198,6 +200,7 @@ async function createVideo(
     {
       // Nothing at all to go on still gets a video, with everything made up.
       request: request || (url ? "" : "Make a video for a new product launch."),
+      brandNotes: credentials.brandNotes,
       page,
       brief,
       images,
