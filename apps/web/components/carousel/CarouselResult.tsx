@@ -13,6 +13,7 @@ import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import { useToast } from "../ui/Toast";
 import { CarouselSlideView } from "./CarouselSlideView";
+import { PostToLinkedIn } from "./PostToLinkedIn";
 
 /** Preview width of one slide in the chat strip. */
 const THUMB_WIDTH = 216;
@@ -240,6 +241,7 @@ export function CarouselView({
         <Button loading={busy === "all"} disabled={busy !== null} size="sm" onClick={() => void run()}>
           <Download size={13} /> Download all
         </Button>
+        <PostToLinkedIn carousel={carousel} />
         {carousel.caption ? (
           <Button size="sm" variant="secondary" onClick={() => void copyCaption()}>
             <Copy size={13} /> Copy caption

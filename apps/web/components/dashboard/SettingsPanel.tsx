@@ -9,6 +9,7 @@ import { useToast } from "../ui/Toast";
 import { useWorkspace } from "../workspace/WorkspaceProvider";
 import { DangerZone } from "./DangerZone";
 import { AgentKeyPanel } from "./AgentKeyPanel";
+import { LinkedInConnectionPanel } from "../connections/LinkedInConnectionPanel";
 import { BrandPanel } from "./BrandPanel";
 import { CheckinSettings } from "./CheckinSettings";
 import { AppearancePanel } from "./AppearancePanel";
@@ -24,6 +25,7 @@ export function SettingsPanel(): JSX.Element {
   const supabaseParam = searchParams.get("supabase");
   const vercelParam = searchParams.get("vercel");
   const googleParam = searchParams.get("google");
+  const linkedinParam = searchParams.get("linkedin");
   const openRepoSelection = searchParams.get("selectRepos") === "1";
   const openProjectSelection = searchParams.get("selectProject") === "1";
 
@@ -46,6 +48,16 @@ export function SettingsPanel(): JSX.Element {
       toast({ variant: "error", message: "Vercel authorization failed. Please try again." });
     }
 
+    if (linkedinParam === "connected") {
+      toast({ variant: "success", message: "LinkedIn connected." });
+    } else if (linkedinParam === "denied") {
+      toast({ variant: "info", message: "LinkedIn authorization was cancelled." });
+    } else if (linkedinParam === "unconfigured") {
+      toast({ variant: "error", message: "LinkedIn isn't set up on this server yet." });
+    } else if (linkedinParam === "error") {
+      toast({ variant: "error", message: "LinkedIn authorization failed. Please try again." });
+    }
+
     if (googleParam === "connected") {
       toast({ variant: "success", message: "Google Calendar connected." });
     } else if (googleParam === "denied") {
@@ -53,7 +65,7 @@ export function SettingsPanel(): JSX.Element {
     } else if (googleParam === "error") {
       toast({ variant: "error", message: "Google Calendar authorization failed. Please try again." });
     }
-  }, [githubParam, supabaseParam, vercelParam, googleParam, toast]);
+  }, [githubParam, supabaseParam, vercelParam, googleParam, linkedinParam, toast]);
 
   // OAuth callbacks create the connection on the server and return to this
   // same page. Refresh the workspace context as well as the individual cards
@@ -63,11 +75,12 @@ export function SettingsPanel(): JSX.Element {
       githubParam === "connected" ||
       supabaseParam === "connected" ||
       vercelParam === "connected" ||
-      googleParam === "connected"
+      googleParam === "connected" ||
+      linkedinParam === "connected"
     ) {
       void refreshWorkspaces();
     }
-  }, [githubParam, googleParam, refreshWorkspaces, supabaseParam, vercelParam]);
+  }, [githubParam, googleParam, linkedinParam, refreshWorkspaces, supabaseParam, vercelParam]);
 
   return (
     <div className="dashboard-grid settings-page">
@@ -114,6 +127,9 @@ export function SettingsPanel(): JSX.Element {
             refreshKey={vercelParam}
             workspaceId={activeWorkspaceId}
           />
+
+          {/* LinkedIn — lets Fezy post after you approve a preview */}
+          <LinkedInConnectionPanel refreshKey={linkedinParam} workspaceId={activeWorkspaceId} />
 
           {/* Google Calendar (Calendar Scout) is parked — see PARKED_SKILLS in
               lib/skills/registry.ts. Re-add <GoogleCalendarConnectionPanel />

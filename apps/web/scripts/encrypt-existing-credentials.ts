@@ -28,7 +28,8 @@ const SECRET_FIELDS: Record<ConnectionProvider, readonly string[]> = {
   github: ["accessToken"],
   supabase: ["serviceRoleKey", "accessToken", "refreshToken"],
   vercel: ["token"],
-  "google-calendar": ["accessToken", "refreshToken"]
+  "google-calendar": ["accessToken", "refreshToken"],
+  linkedin: ["accessToken", "refreshToken"]
 };
 
 type ConnectionRow = {

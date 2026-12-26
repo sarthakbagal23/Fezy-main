@@ -35,7 +35,7 @@ export type SkillMetadata = {
   category: SkillCategory;
 };
 
-export type ConnectionProvider = "github" | "supabase" | "vercel" | "google-calendar";
+export type ConnectionProvider = "github" | "supabase" | "vercel" | "google-calendar" | "linkedin";
 
 export type ConnectionStatus = "connected" | "disconnected" | "error";
 

@@ -20,7 +20,8 @@ export const CONNECTION_PROVIDERS: ConnectionProvider[] = [
   "github",
   "supabase",
   "vercel",
-  "google-calendar"
+  "google-calendar",
+  "linkedin"
 ];
 
 export const TASK_TIMEOUT_MS = 30000;
